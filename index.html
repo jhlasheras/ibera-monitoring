@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Monitor – AEMET Harmonie-Arome</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f5f6fa;
+    margin: 0;
+  }
+
+  h1 {
+    text-align: center;
+    padding: 20px 0;
+    color: #222;
+  }
+
+  .stream-tabs, .sub-tabs, .instrument-tabs {
+    display: flex;
+    justify-content: center;
+  }
+  .stream-tabs { background-color: #111; }
+  .sub-tabs { background-color: #222; }
+  .instrument-tabs { background-color: #333; flex-wrap: wrap; }
+
+  button {
+    padding: 12px 20px;
+    color: white;
+    cursor: pointer;
+    border: none;
+    background: #444;
+    transition: 0.3s;
+    font-weight: bold;
+    margin: 2px;
+  }
+  .stream-tab.active, .sub-tab.active, .instrument-tab.active { background: #00aaff; }
+
+  /* Galería horizontal */
+  .gallery {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 600px;
+    overflow-x: auto;
+    gap: 12px;
+    padding: 20px;
+    justify-content: start;
+    align-items: center;
+    scroll-behavior: smooth;
+  }
+  .thumb {
+    width: 600px;
+    height: 340px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    cursor: pointer;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .thumb img {
+    width: 100%;
+    height: 300px;
+    object-fit: contain;
+    transition: transform 0.25s;
+  }
+  .thumb:hover img { transform: scale(1.05); }
+  .caption {
+    text-align: center;
+    font-weight: bold;
+    color: #333;
+    background: #fff;
+    padding: 4px;
+    width: 100%;
+    font-size: 14px;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    display: none;
+    position: fixed;
+    z-index: 10;
+    padding-top: 50px;
+    left: 0; top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85);
+  }
+  .lightbox-content {
+    margin: auto;
+    display: block;
+    width: auto;
+    max-width: 95%;
+    max-height: 90vh;
+    border-radius: 8px;
+  }
+  .lightbox-close {
+    position: absolute;
+    top: 15px;
+    right: 25px;
+    color: white;
+    font-size: 36px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .lightbox-prev, .lightbox-next {
+    position: absolute;
+    top: 50%;
+    font-size: 40px;
+    color: white;
+    cursor: pointer;
+    user-select: none;
+    padding: 16px;
+    transform: translateY(-50%);
+  }
+  .lightbox-prev { left: 20px; }
+  .lightbox-next { right: 20px; }
+  .lightbox-prev:hover, .lightbox-next:hover { color: #00aaff; }
+
+  .msg { text-align:center; padding:30px; font-size:18px; color:#555; }
+</style>
+</head>
+<body>
+
+<h1>Monitor – AEMET Harmonie-Arome</h1>
+<p id="update-time"; style="text-align:center; class="update-time">Última actualización: 17 febrero 2026 – 18:50 UTC</p>
+<div id="container"></div>
+
+<!-- Lightbox -->
+<div id="lightbox" class="lightbox">
+  <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+  <span class="lightbox-prev" onclick="changeImage(-1)">&#10094;</span>
+  <img id="lightbox-img" class="lightbox-content">
+  <span class="lightbox-next" onclick="changeImage(1)">&#10095;</span>
+</div>
+
+<script>
+let currentImages = [];
+let currentIndex = 0;
+
+/* === Render dinámico === */
+async function loadImages() {
+  try {
+    const res = await fetch('imagenes.json');
+    const data = await res.json();
+    buildInterface(data);
+  } catch (err) {
+    document.getElementById("container").innerHTML = "<p class='msg'>❌ No se pudo cargar imagenes.json</p>";
+  }
+}
+
+function buildInterface(data) {
+  const container = document.getElementById('container');
+  container.innerHTML = '';
+
+  // STREAM TABS
+  const streamTabs = document.createElement('div');
+  streamTabs.className = 'stream-tabs';
+  container.appendChild(streamTabs);
+
+  Object.keys(data).forEach((stream, idx) => {
+    const btn = document.createElement('button');
+    btn.textContent = stream;
+    btn.className = 'stream-tab' + (idx === 0 ? ' active' : '');
+    btn.onclick = e => openStream(e, stream);
+    streamTabs.appendChild(btn);
+  });
+
+  // STREAM SECTIONS
+  Object.entries(data).forEach(([stream, content], idx) => {
+    const section = document.createElement('div');
+    section.id = stream;
+    section.className = 'stream-section';
+    section.style.display = idx === 0 ? 'block' : 'none';
+
+    const subTabs = document.createElement('div');
+    subTabs.className = 'sub-tabs';
+    section.appendChild(subTabs);
+
+    // Convencionales
+    const convBtn = document.createElement('button');
+    convBtn.textContent = 'Convencionales';
+    convBtn.className = 'sub-tab active';
+    convBtn.onclick = e => openSubSection(e, `${stream}-conv`);
+    subTabs.appendChild(convBtn);
+
+    // Satélite (solo si hay alguno)
+    const hasSat = content.satellite && Object.keys(content.satellite).length > 0;
+    if (hasSat) {
+      const satBtn = document.createElement('button');
+      satBtn.textContent = 'Satélite';
+      satBtn.className = 'sub-tab';
+      satBtn.onclick = e => openSubSection(e, `${stream}-sat`);
+      subTabs.appendChild(satBtn);
+    }
+
+    // Galería convencionales
+    const convDiv = document.createElement('div');
+    convDiv.id = `${stream}-conv`;
+    convDiv.className = 'gallery';
+    content.convencionales.forEach(img => {
+      convDiv.appendChild(makeThumb(img, `${img.split('_')[1].toUpperCase()} – ${stream}`));
+    });
+    section.appendChild(convDiv);
+
+    // Bloque Satélite
+    const satDiv = document.createElement('div');
+    satDiv.id = `${stream}-sat`;
+    satDiv.style.display = 'none';
+
+    if (hasSat) {
+      const instrTabs = document.createElement('div');
+      instrTabs.className = 'instrument-tabs';
+      satDiv.appendChild(instrTabs);
+
+      Object.entries(content.satellite).forEach(([instrument, imgs], iidx) => {
+        const ibtn = document.createElement('button');
+        ibtn.textContent = instrument.toUpperCase();
+        ibtn.className = 'instrument-tab' + (iidx === 0 ? ' active' : '');
+        ibtn.onclick = e => openInstrument(e, stream, instrument);
+        instrTabs.appendChild(ibtn);
+
+        const gallery = document.createElement('div');
+        gallery.id = `${instrument}_${stream}`;
+        gallery.className = 'gallery';
+        gallery.style.display = iidx === 0 ? 'grid' : 'none';
+        imgs.forEach(img => {
+          const satName = img.split('_')[2].toUpperCase();
+          gallery.appendChild(makeThumb(img, `${instrument.toUpperCase()} – ${satName}`));
+        });
+        satDiv.appendChild(gallery);
+      });
+    }
+
+    section.appendChild(satDiv);
+    container.appendChild(section);
+  });
+}
+
+function makeThumb(src, captionText) {
+  const div = document.createElement('div');
+  div.className = 'thumb';
+  div.onclick = () => openLightbox(src);
+  const img = document.createElement('img');
+  img.src = src;
+  const caption = document.createElement('div');
+  caption.className = 'caption';
+  caption.textContent = captionText;
+  div.appendChild(img);
+  div.appendChild(caption);
+  return div;
+}
+
+/* === Navegación === */
+function openStream(ev, streamId) {
+  document.querySelectorAll('.stream-section').forEach(s => s.style.display = 'none');
+  document.querySelectorAll('.stream-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(streamId).style.display = 'block';
+  ev.target.classList.add('active');
+}
+
+function openSubSection(ev, id) {
+  const parent = ev.target.closest('.stream-section');
+  parent.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  ev.target.classList.add('active');
+  parent.querySelectorAll('[id$="-conv"], [id$="-sat"]').forEach(g => g.style.display = 'none');
+  const section = document.getElementById(id);
+  if (section) section.style.display = id.endsWith('-conv') ? 'grid' : 'block';
+}
+
+function openInstrument(ev, streamId, instrument) {
+  const parent = ev.target.closest(`#${streamId}-sat`);
+  parent.querySelectorAll('.instrument-tab').forEach(t => t.classList.remove('active'));
+  ev.target.classList.add('active');
+  parent.querySelectorAll('.gallery').forEach(g => g.style.display = 'none');
+  const gallery = document.getElementById(`${instrument}_${streamId}`);
+  if (gallery) gallery.style.display = 'grid';
+}
+
+/* === Lightbox === */
+function openLightbox(src) {
+  const lb = document.getElementById('lightbox');
+  const img = document.getElementById('lightbox-img');
+  img.src = src;
+  lb.style.display = 'block';
+  currentImages = Array.from(document.querySelectorAll('.gallery img')).map(i => i.src);
+  currentIndex = currentImages.indexOf(img.src);
+}
+function closeLightbox() { document.getElementById('lightbox').style.display = 'none'; }
+function changeImage(direction) {
+  if (!currentImages.length) return;
+  currentIndex = (currentIndex + direction + currentImages.length) % currentImages.length;
+  document.getElementById('lightbox-img').src = currentImages[currentIndex];
+}
+document.addEventListener('keydown', e => {
+  const lb = document.getElementById('lightbox');
+  if (lb.style.display !== 'block') return;
+  if (e.key === 'ArrowRight') changeImage(1);
+  if (e.key === 'ArrowLeft') changeImage(-1);
+  if (e.key === 'Escape') closeLightbox();
+});
+
+/* === Inicializa === */
+loadImages();
+</script>
+</body>
+</html>
