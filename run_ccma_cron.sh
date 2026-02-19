@@ -12,10 +12,10 @@ cd /home/spred/pno/python_tools || exit 1
 echo "$(date) ▶️ Inicio ejecución CCMA" >> cron_ccma.log
 
 # Ejecutar script Python
-python /home/spred/pno/monitoring_operacional/plot_ccma_evolution_v2.py AIB >> /home/spred/pno/monitoring_operacional/cron_ccma.log 2>&1
-python /home/spred/pno/monitoring_operacional/plot_ccma_evolution_v2.py AIC >> /home/spred/pno/monitoring_operacional/cron_ccma.log 2>&1
-python /home/spred/pno/monitoring_operacional/plot_ccma_evolution_v2.py AIBC_46h11op >> /home/spred/pno/monitoring_operacional/cron_ccma.log 2>&1
-python /home/spred/pno/monitoring_operacional/plot_ccma_evolution_v2.py AIN >> /home/spred/pno/monitoring_operacional/cron_ccma.log 2>&
+python /home/spred/pno/monitoring_operacional/plot_ccma_evolution.py AIB >> /home/spred/pno/monitoring_operacional/cron_ccma.log 2>&1
+python /home/spred/pno/monitoring_operacional/plot_ccma_evolution.py AIC >> /home/spred/pno/monitoring_operacional/cron_ccma.log 2>&1
+python /home/spred/pno/monitoring_operacional/plot_ccma_evolution.py AIBC_46h11op >> /home/spred/pno/monitoring_operacional/cron_ccma.log 2>&1
+python /home/spred/pno/monitoring_operacional/plot_ccma_evolution.py AIN >> /home/spred/pno/monitoring_operacional/cron_ccma.log 2>&
 1
 
 cp /MASIVO/pno/monitoring_operacional/figures/*png  /home/tmp/pno/monitoring_operacional/
