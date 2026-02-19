@@ -25,7 +25,7 @@ echo "$(date) ✅ Finalización CCMA" >> cron_ccma.log
 # Actualizar json con imagenes
 python /home/spred/pno/monitoring_operacional/generate_images_json.py  2>&1
 # Actualizar fecha en html
-HTML_PATH="/home/tmp/pno/monitoring_operacional/index.html"
+HTML_PATH="/home/spred/pno/monitoring_operacional/index.html"
 # Fecha actual en formato legible
 DATE_STR=$(date -u +"%d %B %Y – %H:%M UTC")
 sed -i "s|Última actualización:.*|Última actualización: ${DATE_STR}</p>|" "$HTML_PATH"
