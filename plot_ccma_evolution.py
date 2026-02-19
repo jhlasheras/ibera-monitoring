@@ -70,7 +70,11 @@ def main():
             EXPLICIT_FILES = sorted(glob.glob(f"/MASIVO/pharmonie/op_obsmon/{stream}/extract/ccma/202[4-5]*/ccma.db"))
 
         print("🗄️ Leyendo sqlite CCMA...")
-        df_conv, df_sat = load_all_ccma(BASE_DIR, explicit_files=EXPLICIT_FILES)
+#        df_conv, df_sat = load_all_ccma(BASE_DIR, explicit_files=EXPLICIT_FILES)
+        df_conv, df_sat = load_all_ccma_incremental( base_dir=BASE_DIR, explicit_files=EXPLICIT_FILES, 
+            cache_dir=output_files_dir,  # donde guardas parquets
+            tag=stream  # o el stream
+        )
 
         if only_sat:
             df_conv = None
