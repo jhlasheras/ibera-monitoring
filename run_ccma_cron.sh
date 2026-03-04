@@ -15,8 +15,7 @@ echo "$(date) ▶️ Inicio ejecución CCMA" >> cron_ccma.log
 python /home/spred/pno/monitoring_operacional/plot_ccma_evolution.py AIB >> /home/spred/pno/monitoring_operacional/cron_ccma.log 2>&1
 python /home/spred/pno/monitoring_operacional/plot_ccma_evolution.py AIC >> /home/spred/pno/monitoring_operacional/cron_ccma.log 2>&1
 python /home/spred/pno/monitoring_operacional/plot_ccma_evolution.py AIBC_46h11op >> /home/spred/pno/monitoring_operacional/cron_ccma.log 2>&1
-python /home/spred/pno/monitoring_operacional/plot_ccma_evolution.py AIN >> /home/spred/pno/monitoring_operacional/cron_ccma.log 2>&
-1
+python /home/spred/pno/monitoring_operacional/plot_ccma_evolution.py AIN >> /home/spred/pno/monitoring_operacional/cron_ccma.log 2>&1
 
 cp /MASIVO/pno/monitoring_operacional/figures/*png  /home/tmp/pno/monitoring_operacional/
 # Log de finalización

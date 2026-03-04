@@ -6,7 +6,7 @@ import sys
 sys.path.append('/home/spred/pno/python_tools/dev_ccma/')
 import os
 from src.processing.manage_sqlite_v2 import *
-from src.processing.manage_sqlite import plot_obname_rows
+#from src.processing.manage_sqlite import plot_obname_rows
 import argparse
 
 parser = argparse.ArgumentParser(description="Ejecuta el análisis CCMA para un stream de IBERA")
@@ -63,11 +63,11 @@ def main():
 
     else:
         BASE_DIR = f"/MASIVO/harmonie/op_obsmon/{stream}/extract/ccma"
-        EXPLICIT_FILES = sorted(glob.glob(f"/MASIVO/harmonie/op_obsmon/{stream}/extract/ccma/202[4-5]*/ccma.db"))
+        EXPLICIT_FILES = sorted(glob.glob(f"/MASIVO/harmonie/op_obsmon/{stream}/extract/ccma/202[4-9]*/ccma.db"))
 
         if stream == "AIBC_46h11op":
             BASE_DIR = f"/MASIVO/harmonie/op_obsmon/{stream}/extract/ccma"
-            EXPLICIT_FILES = sorted(glob.glob(f"/MASIVO/pharmonie/op_obsmon/{stream}/extract/ccma/202[4-5]*/ccma.db"))
+            EXPLICIT_FILES = sorted(glob.glob(f"/MASIVO/pharmonie/op_obsmon/{stream}/extract/ccma/202[4-9]*/ccma.db"))
 
         print("🗄️ Leyendo sqlite CCMA...")
 #        df_conv, df_sat = load_all_ccma(BASE_DIR, explicit_files=EXPLICIT_FILES)
@@ -100,7 +100,7 @@ def main():
                 df = df_conv.copy()
                 for year in sorted(df['dtg'].dt.year.unique()):
                     df_year = df[df['dtg'].dt.year == year]
-                    output_dir_year = F"{output_dir}/{year}"
+                    output_dir_year = F"{output_dir}/{stream}/{year}"
                     os.makedirs(output_dir_year, exist_ok=True)
 
                     for month in sorted(df_year['dtg'].dt.month.unique()):
@@ -171,10 +171,42 @@ def main():
             figname = F'{output_dir}/bias_scatt_{sat}_{stream}_latest.png'
             plot_sat_instrument(df, obname="scatt", satname=sat, window=time_window, nobs_mode="sum", var_filter=['u10m', 'v10m'],
                             min_periods=min_periods, left_metric="fg_bias", fill_obs=True, output_fig=figname)
-            
 
-    
-            
+
+            # ATMS TEMP
+            figname = F'{output_dir}/bias_atms_temp_{sat}_{stream}_latest.png'
+            plot_sat_instrument(df, obname="atms", satname=sat, levels=[7,8,9,10], window=time_window, nobs_mode="sum", 
+                            min_periods=min_periods, left_metric="fg_bias", fill_obs=True, add_title='  Temp. levels', output_fig=figname)
+
+            # ATMS HUMIDITY
+            figname = F'{output_dir}/bias_atms_humidity_{sat}_{stream}_latest.png'
+            plot_sat_instrument(df, obname="atms", satname=sat, levels=[19,20,21,22], window=time_window, nobs_mode="sum", 
+                            min_periods=min_periods, left_metric="fg_bias", fill_obs=True, add_title='  Humid. levels', output_fig=figname)
+
+
+            # CRIS CO2
+            figname = F'{output_dir}/bias_cris_co2_{sat}_{stream}_latest.png'
+            plot_sat_instrument(df, obname="cris", satname=sat, levels=[82,100,138,195], window=time_window, nobs_mode="sum", 
+                            min_periods=min_periods, left_metric="fg_bias", fill_obs=True, add_title='  C02 levels', output_fig=figname)
+
+            # CRIS H2O
+            figname = F'{output_dir}/bias_cris_h2o_{sat}_{stream}_latest.png'
+            plot_sat_instrument(df, obname="cris", satname=sat, levels=[898,988,1053,1205], window=time_window, nobs_mode="sum", 
+                            min_periods=min_periods, left_metric="fg_bias", fill_obs=True, add_title='  H2O levels', output_fig=figname)
+
+
+            # MWHS
+            figname = F'{output_dir}/bias_mwhs_{sat}_{stream}_latest.png'
+            plot_sat_instrument(df, obname="mwhs", satname=sat, levels=[11,12,13,14], window=time_window, nobs_mode="sum", 
+                            min_periods=min_periods, left_metric="fg_bias", fill_obs=True, output_fig=figname)
+
+            # SEVB
+            figname = F'{output_dir}/bias_sevb_{sat}_{stream}_latest.png'
+            plot_sat_instrument(df, obname="sevb", satname=sat, levels=[2,3], window=time_window, nobs_mode="sum", 
+                            min_periods=min_periods, left_metric="fg_bias", fill_obs=True, output_fig=figname)
+
+
+
         for year in sorted(df['dtg'].dt.year.unique()):
             df_year = df[df['dtg'].dt.year == year]
         
