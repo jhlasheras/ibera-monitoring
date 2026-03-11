@@ -17,7 +17,8 @@ SAT_WHITELIST = {
     "meteosat-10","meteosat10","meteosat-11","meteosat11",
     "noaa18","noaa-18","noaa19","noaa-19",
     "npp","noaa20","noaa-20","noaa21","noaa-21",
-    "noaa15", "noaa16", "noaa17",
+    "noaa15", "noaa16", "noaa17", "suomi-npp", "suomi npp", 
+    "fy-3D", "fy3D", "fg-3E", "fg3E", "npp",
 }
 
 
@@ -28,8 +29,8 @@ SAT_WHITELIST_NORM = {_norm(s) for s in SAT_WHITELIST}
 # === ORDEN PERSONALIZADO (menor = antes) ===
 # Ejemplo: MHS detrás de AMSUB y SCATT el último
 SAT_ORDER = [
-    "amsua", "amsub", "mhs",
-    "iasi", "seviri", "atms",
+    "amsua", "amsub", "mhs", "mwhs2", "sevb"
+    "iasi", "cris", "seviri", "atms",
     "scatt", "scat", "ascat"  # pon variantes de scatterómetro al final
 ]
 PRIORITY = {name: i*10 for i, name in enumerate(SAT_ORDER)}

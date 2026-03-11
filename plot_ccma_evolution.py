@@ -5,7 +5,7 @@ matplotlib.use('Agg')
 import sys
 sys.path.append('/home/spred/pno/python_tools/dev_ccma/')
 import os
-from src.processing.manage_sqlite_v2 import *
+from src.processing.manage_sqlite import *
 #from src.processing.manage_sqlite import plot_obname_rows
 import argparse
 
@@ -103,11 +103,11 @@ def main():
                     output_dir_year = F"{output_dir}/{stream}/{year}"
                     os.makedirs(output_dir_year, exist_ok=True)
 
-                    for month in sorted(df_year['dtg'].dt.month.unique()):
-                        df_month = df_year[df_year['dtg'].dt.month == month]
+#                    for month in sorted(df_year['dtg'].dt.month.unique()):
+ #                       df_month = df_year[df_year['dtg'].dt.month == month]
 
-                        figname = F'{output_dir_year}/bias_{v}_{year}{month:02d}.png'
-                        plot_obname_rows(df_month, obname=v, window="24h", weighted_bias=True, nobs_mode="mean", fill_obs=True, output_fig=figname)
+  #                      figname = F'{output_dir_year}/bias_{v}_{year}{month:02d}.png'
+   #                     plot_obname_rows(df_month, obname=v, window="24h", weighted_bias=True, nobs_mode="mean", fill_obs=True, output_fig=figname)
                     
                     if not from_parquet:
                         df_year.to_parquet(F'{output_files_dir}/ccma_postproc_conv_{stream}_{year}.parquet', index=False)            
@@ -195,9 +195,9 @@ def main():
                             min_periods=min_periods, left_metric="fg_bias", fill_obs=True, add_title='  H2O levels', output_fig=figname)
 
 
-            # MWHS
+            # MWHS2
             figname = F'{output_dir}/bias_mwhs_{sat}_{stream}_latest.png'
-            plot_sat_instrument(df, obname="mwhs", satname=sat, levels=[11,12,13,14], window=time_window, nobs_mode="sum", 
+            plot_sat_instrument(df, obname="mwhs2", satname=sat, levels=[11,12,13,14], window=time_window, nobs_mode="sum", 
                             min_periods=min_periods, left_metric="fg_bias", fill_obs=True, output_fig=figname)
 
             # SEVB
