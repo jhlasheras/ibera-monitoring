@@ -9,8 +9,10 @@ from src.processing.manage_sqlite import *
 #from src.processing.manage_sqlite import plot_obname_rows
 import argparse
 
+choice_streams = ["IBERA1", "IBERA2", "IBERA3", "IBERA4", "AIB", "AIC", "AIBC_46h11op", "AIN"]
+
 parser = argparse.ArgumentParser(description="Ejecuta el análisis CCMA para un stream de IBERA")
-parser.add_argument("stream", choices=["AIB", "AIC", "AIBC_46h11op", "AIN"], help="Stream a procesar")
+parser.add_argument("stream", choices=choice_streams, help="Stream a procesar")
 
 parser.add_argument(
     "--from-parquet",
