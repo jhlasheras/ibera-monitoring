@@ -3,14 +3,16 @@ matplotlib.use('Agg')
 
 
 import sys
-sys.path.append('/home/spred/pno/python_tools/dev_ccma/')
+sys.path.append('/home/esp9013/GIT/dev_ccma/')
 import os
 from src.processing.manage_sqlite_v2 import *
 #from src.processing.manage_sqlite import plot_obname_rows
 import argparse
 
+choice_streams = ["AIB", "AIC", "AIBC_46h11op", "AIN", "IBERA1", "IBERA2", "IBERA3", "IBERA4"]
+
 parser = argparse.ArgumentParser(description="Ejecuta el análisis CCMA para un stream de IBERA")
-parser.add_argument("stream", choices=["AIB", "AIC", "AIBC_46h11op", "AIN"], help="Stream a procesar")
+parser.add_argument("stream", choices=choice_streams, help="Stream a procesar")
 
 parser.add_argument(
     "--from-parquet",
@@ -35,9 +37,9 @@ print(f"✅ Ejecutando análisis para stream {stream}")
 def main():
     # Crear carpeta de salida si no existe
 #    output_dir = '/home/spred/pno/test_monitoring/Figures_ccma'
-    output_dir = '/MASIVO/pno/monitoring_operacional/figures/'
+    output_dir = '../monitoring_operacional/figures/'
     os.makedirs(output_dir, exist_ok=True)
-    output_files_dir = '/MASIVO/pno/monitoring_operacional/files/'
+    output_files_dir = '../files/'
     os.makedirs(output_files_dir, exist_ok=True)
     
     conv_parq = f"{output_files_dir}/ccma_postproc_conv_{stream}_latest.parquet"
