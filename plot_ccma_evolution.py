@@ -37,9 +37,16 @@ print(f"✅ Ejecutando análisis para stream {stream}")
 def main():
     # Crear carpeta de salida si no existe
 #    output_dir = '/home/spred/pno/test_monitoring/Figures_ccma'
-    output_dir = '/MASIVO/pno/monitoring_operacional/figures/'
-    os.makedirs(output_dir, exist_ok=True)
-    output_files_dir = '/MASIVO/pno/monitoring_operacional/files/'
+    if 'IBERA' in stream:
+        output_dir = '/home/spred/pn70/IBERA/test_monitoring'
+        output_files_dir = 'home/spred/pno/test_monitoring/files/'
+        plot_monthly = True
+    else:
+        output_dir = '/MASIVO/pno/monitoring_operacional/figures/'
+        output_files_dir = '/MASIVO/pno/monitoring_operacional/files/'
+        plot_monthly = False
+
+    os.makedirs(output_dir, exist_ok=True)    
     os.makedirs(output_files_dir, exist_ok=True)
     
     conv_parq = f"{output_files_dir}/ccma_postproc_conv_{stream}_latest.parquet"
@@ -64,12 +71,15 @@ def main():
             df_sat = None
 
     else:
-        BASE_DIR = f"/MASIVO/harmonie/op_obsmon/{stream}/extract/ccma"
-        EXPLICIT_FILES = sorted(glob.glob(f"/MASIVO/harmonie/op_obsmon/{stream}/extract/ccma/202[4-9]*/ccma.db"))
-
-        if stream == "AIBC_46h11op":
+        if 'IBERA' in stream:
+            BASE_DIR = F"/MASIVO/pharmonie/ibera_obsmon/{stream}/extract/ccma"
+            EXPLICIT_FILES = None
+        elif stream == "AIBC_46h11op":
             BASE_DIR = f"/MASIVO/harmonie/op_obsmon/{stream}/extract/ccma"
             EXPLICIT_FILES = sorted(glob.glob(f"/MASIVO/pharmonie/op_obsmon/{stream}/extract/ccma/202[4-9]*/ccma.db"))
+        else:
+            BASE_DIR = f"/MASIVO/harmonie/op_obsmon/{stream}/extract/ccma"
+            EXPLICIT_FILES = sorted(glob.glob(f"/MASIVO/harmonie/op_obsmon/{stream}/extract/ccma/202[4-9]*/ccma.db"))
 
         print("🗄️ Leyendo sqlite CCMA...")
 #        df_conv, df_sat = load_all_ccma(BASE_DIR, explicit_files=EXPLICIT_FILES)
@@ -105,12 +115,13 @@ def main():
                     output_dir_year = F"{output_dir}/{stream}/{year}"
                     os.makedirs(output_dir_year, exist_ok=True)
 
-#                    for month in sorted(df_year['dtg'].dt.month.unique()):
- #                       df_month = df_year[df_year['dtg'].dt.month == month]
+                    if plot_monthly == True:
+                        for month in sorted(df_year['dtg'].dt.month.unique()):
+                            df_month = df_year[df_year['dtg'].dt.month == month]
 
-  #                      figname = F'{output_dir_year}/bias_{v}_{year}{month:02d}.png'
-   #                     plot_obname_rows(df_month, obname=v, window="24h", weighted_bias=True, nobs_mode="mean", fill_obs=True, output_fig=figname)
-                    
+                            figname = F'{output_dir_year}/bias_{v}_{year}{month:02d}.png'
+                            plot_obname_rows(df_month, obname=v, window="24h", weighted_bias=True, nobs_mode="mean", fill_obs=True, output_fig=figname)
+                        
                     if not from_parquet:
                         df_year.to_parquet(F'{output_files_dir}/ccma_postproc_conv_{stream}_{year}.parquet', index=False)            
             except:
